@@ -10,7 +10,8 @@ RSpec.describe Yes::Core::Authorization::ReadRequestCerbosAuthorizer do
     let(:identity_id) { SecureRandom.uuid }
     let(:company_id) { SecureRandom.uuid }
 
-    let(:principal) { OpenStruct.new(id: SecureRandom.uuid, identity_id:, role_ids:) }
+    let(:principal_class) { Struct.new(:id, :identity_id, :role_ids, keyword_init: true) }
+    let(:principal) { principal_class.new(id: SecureRandom.uuid, identity_id:, role_ids:) }
     let(:role_ids) { [] }
 
     let(:params) { { model:, filters: { company_ids: filters_company_ids } } }

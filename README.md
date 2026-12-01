@@ -1269,6 +1269,7 @@ The adapter must implement three methods:
 ```ruby
 class MyAuthAdapter
   AuthError = Class.new(Yes::Core::AuthenticationError)
+  VerifiedToken = Struct.new(:token, keyword_init: true)
 
   # @param request [ActionDispatch::Request]
   # @raise [AuthError] if the token is missing or invalid
@@ -1282,10 +1283,10 @@ class MyAuthAdapter
   end
 
   # @param token [String] raw JWT token (extracted from Authorization header)
-  # @return [OpenStruct] object with .token returning [decoded_payload_hash]
+  # @return [VerifiedToken] object with .token returning [decoded_payload_hash]
   def verify_token(token)
     decoded = JWT.decode(token, public_key, true, algorithm: 'RS256')
-    OpenStruct.new(token: decoded)
+    VerifiedToken.new(token: decoded)
   end
 
   # @return [Array<Class>] exception classes the controller rescues as 401

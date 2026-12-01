@@ -12,6 +12,7 @@
 #   curl -H "Authorization: Bearer <token>" ...
 class DevAuthAdapter
   AuthError = Class.new(Yes::Core::AuthenticationError)
+  VerifiedToken = Struct.new(:token, keyword_init: true)
 
   # @param request [ActionDispatch::Request]
   # @raise [AuthError] if no valid token is present
@@ -25,9 +26,9 @@ class DevAuthAdapter
 
   def verify_token(token)
     payload = JSON.parse(Base64.strict_decode64(token))
-    OpenStruct.new(token: [payload])
+    VerifiedToken.new(token: [payload])
   rescue ArgumentError, JSON::ParserError
-    OpenStruct.new(token: [{}])
+    VerifiedToken.new(token: [{}])
   end
 
   def error_classes
