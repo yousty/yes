@@ -156,10 +156,6 @@ module Yes
             render json: error_info.to_json, status: :bad_request
           end
 
-          # Handles auth token errors from the configured auth adapter.
-          #
-          # @param error [StandardError] the auth error
-          # @return [void]
           # Reports an authentication failure to Rails.error and renders a 401.
           # Rescued errors never reach Rails.error subscribers, so without this report a wrong or
           # rotated signing key, or a forged bearer, only shows up as a wave of 401s. Consumers filter
