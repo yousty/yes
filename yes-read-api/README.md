@@ -119,7 +119,7 @@ More you can read here: [Pagy Countless](https://ddnexus.github.io/pagy/docs/ext
 ### Prerequisites
 
 - Docker and Docker Compose
-- Ruby >= 3.2.0
+- Ruby >= 3.3
 - Bundler
 
 ### Setup

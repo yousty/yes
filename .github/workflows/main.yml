@@ -8,11 +8,12 @@ on:
 jobs:
   test:
     runs-on: ubuntu-26.04
-    name: Test ${{ matrix.gem }}
+    name: Test ${{ matrix.gem }} (Ruby ${{ matrix.ruby }})
     strategy:
       fail-fast: false
       matrix:
         gem: [yes-core, yes-command-api, yes-read-api, yes-auth]
+        ruby: ['3.3', '3.4', '4.0']
 
     services:
       postgres:
@@ -42,7 +43,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.4.12'
+          ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
           working-directory: ${{ matrix.gem }}
 
@@ -91,7 +92,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.4.12'
+          ruby-version: '4.0'
           bundler-cache: true
 
       - name: Run RuboCop

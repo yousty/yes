@@ -38,7 +38,7 @@ See the [root README](../README.md) for the full DSL documentation and usage exa
 ### Prerequisites
 
 - Docker and Docker Compose
-- Ruby >= 3.2.0
+- Ruby >= 3.3
 - Bundler
 
 ### Setup

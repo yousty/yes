@@ -1,12 +1,11 @@
 # frozen_string_literal: true
 
-require 'ostruct'
-
 # Simple auth adapter for testing. Does not verify JWT tokens —
 # just extracts the bearer token and returns it as identity_id.
 # For JWT-based testing, see yes-command-api/spec/support/dummy_auth_adapter.rb
 class DummyAuthAdapter
   AuthError = Class.new(Yes::Core::AuthenticationError)
+  VerifiedToken = Struct.new(:token, keyword_init: true)
 
   # @param request [ActionDispatch::Request]
   # @raise [AuthError] if no valid token is present
@@ -19,7 +18,7 @@ class DummyAuthAdapter
   end
 
   def verify_token(token)
-    ::OpenStruct.new(token: [{ 'identity_id' => token }])
+    VerifiedToken.new(token: [{ 'identity_id' => token }])
   end
 
   def error_classes
