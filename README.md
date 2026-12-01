@@ -1313,9 +1313,12 @@ The source is available as `Yes::Core::AUTHENTICATION_ERROR_SOURCE`. Without thi
 
 ```ruby
 Sentry.init do |config|
+  config.rails.register_error_subscriber = true # sentry-rails only receives Rails.error reports with this
   config.excluded_exceptions += ['MyAuthAdapter::TokenExpired']
 end
 ```
+
+Enabling `register_error_subscriber` also sends the application's other `Rails.error` reports to Sentry.
 
 or in any `Rails.error` subscriber by checking the `source` argument (`'yes.authentication'`).
 

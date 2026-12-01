@@ -10,7 +10,8 @@ All notable changes to this project will be documented in this file.
 - Authentication errors rescued by the commands controller (the auth adapter's `error_classes` and
   `Yes::Core::AuthenticationError`) are now reported to `Rails.error` (`handled: true`, `severity: :warning`, source
   `Yes::Core::AUTHENTICATION_ERROR_SOURCE` = `'yes.authentication'`). The 401 response is unchanged. Consumers filter
-  expected errors, such as expired tokens, in their error reporter.
+  expected errors, such as expired tokens, in their error reporter. Reports only arrive where a `Rails.error`
+  subscriber is registered, e.g. sentry-rails with `config.rails.register_error_subscriber = true`.
 
 ### yes-read-api
 
