@@ -1,10 +1,9 @@
 # frozen_string_literal: true
 
-require 'ostruct'
-
 # JWT-based auth adapter for testing command API request specs.
 class DummyAuthAdapter
   AuthError = Class.new(Yes::Core::AuthenticationError)
+  VerifiedToken = Struct.new(:token, keyword_init: true)
 
   # @param request [ActionDispatch::Request]
   # @raise [AuthError] if no valid token is present
@@ -21,7 +20,7 @@ class DummyAuthAdapter
 
   def verify_token(token)
     decoded = decode_token(token)
-    ::OpenStruct.new(token: [decoded&.stringify_keys || {}])
+    VerifiedToken.new(token: [decoded&.stringify_keys || {}])
   end
 
   def error_classes

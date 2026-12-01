@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require 'ostruct'
-
 RSpec.describe Yes::Core::Aggregate::Draftable do
   let(:aggregate_class) do
     Class.new(Yes::Core::Aggregate) do
@@ -22,7 +20,7 @@ RSpec.describe Yes::Core::Aggregate::Draftable do
       end
 
       def self.read_model_class
-        OpenStruct
+        Struct
       end
     end
   end
@@ -365,12 +363,13 @@ RSpec.describe Yes::Core::Aggregate::Draftable do
     let(:changes_read_model) { double('ChangesReadModel', update!: true) }
     let(:normal_read_model) { double('NormalReadModel', update!: true) }
     let(:changes_read_model_class) { double('ChangesReadModelClass') }
+    let(:normal_read_model_class) { double('NormalReadModelClass') }
     let(:test_attributes) { { name: 'Test' } }
 
     before do
       allow(I18n).to receive(:with_locale).and_yield
-      allow(draftable_aggregate_class).to receive(:read_model_class).and_return(OpenStruct)
-      allow(OpenStruct).to receive(:find_or_create_by).with(id: 'test-id').and_return(normal_read_model)
+      allow(draftable_aggregate_class).to receive(:read_model_class).and_return(normal_read_model_class)
+      allow(normal_read_model_class).to receive(:find_or_create_by).with(id: 'test-id').and_return(normal_read_model)
     end
 
     context 'when initialized as draft' do
