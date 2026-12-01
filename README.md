@@ -1302,6 +1302,27 @@ class MyAuthAdapter
 end
 ```
 
+#### Error Reporting
+
+Authentication errors rescued by the controllers (the adapter's `error_classes` and `Yes::Core::AuthenticationError`) are answered with a 401 and also reported through the Rails error reporter:
+
+```ruby
+Rails.error.report(error, handled: true, severity: :warning, source: 'yes.authentication')
+```
+
+The source is available as `Yes::Core::AUTHENTICATION_ERROR_SOURCE`. Without this report a wrong or rotated signing key, or a forged token, would only show up as 401 responses. The gem does not decide which errors are expected: filter those in your reporter, for example expired tokens with Sentry:
+
+```ruby
+Sentry.init do |config|
+  config.rails.register_error_subscriber = true # sentry-rails only receives Rails.error reports with this
+  config.excluded_exceptions += ['MyAuthAdapter::TokenExpired']
+end
+```
+
+Enabling `register_error_subscriber` also sends the application's other `Rails.error` reports to Sentry.
+
+or in any `Rails.error` subscriber by checking the `source` argument (`'yes.authentication'`).
+
 ### Aggregate Authorization
 
 To make aggregates available via the command API, you must define an authorization scheme at the aggregate level. This controls who can execute commands on the aggregate.

@@ -11,6 +11,26 @@ All notable changes to this project will be documented in this file.
 - CI now runs every gem's specs on Ruby 3.3, 3.4 and 4.0.
 - Local development now uses Ruby 4.0 (`.ruby-version` is `4.0`, which floats on the newest 4.0.x with rvm, chruby, mise and setup-ruby; rbenv and asdf need an exact version). RuboCop runs on 4.0 in CI.
 
+### yes-command-api
+
+#### Changed
+- Authentication errors rescued by the commands controller (the auth adapter's `error_classes` and
+  `Yes::Core::AuthenticationError`) are now reported to `Rails.error` (`handled: true`, `severity: :warning`, source
+  `Yes::Core::AUTHENTICATION_ERROR_SOURCE` = `'yes.authentication'`). The 401 response is unchanged. Consumers filter
+  expected errors, such as expired tokens, in their error reporter. Reports only arrive where a `Rails.error`
+  subscriber is registered, e.g. sentry-rails with `config.rails.register_error_subscriber = true`.
+
+### yes-read-api
+
+#### Changed
+- Authentication errors rescued by the queries controller are now reported to `Rails.error` in the same way
+  (`handled: true`, `severity: :warning`, source `'yes.authentication'`). The 401 response is unchanged.
+
+### yes-core
+
+#### Added
+- `Yes::Core::AUTHENTICATION_ERROR_SOURCE`, the `Rails.error` source of reported authentication errors.
+
 ## [2.10.0] - 2026-11-19
 
 ### All gems
