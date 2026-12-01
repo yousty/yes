@@ -198,7 +198,7 @@ postData(url, { '/notifications/testing-12345678': 0 }).then(processChunkedRespo
 ### Prerequisites
 
 - Docker and Docker Compose
-- Ruby >= 3.2.0
+- Ruby >= 3.3
 - Bundler
 
 ### Setup

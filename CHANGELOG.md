@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### All gems
+
+#### Changed
+- The minimum supported Ruby version is now 3.3 (`required_ruby_version >= 3.3`); Ruby 3.2 is end-of-life.
+- CI now runs every gem's specs on Ruby 3.3, 3.4 and 4.0.
+
 ## [2.10.0] - 2026-11-19
 
 ### All gems
