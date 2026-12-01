@@ -9,6 +9,7 @@ All notable changes to this project will be documented in this file.
 #### Changed
 - The minimum supported Ruby version is now 3.3 (`required_ruby_version >= 3.3`); Ruby 3.2 is end-of-life.
 - CI now runs every gem's specs on Ruby 3.3, 3.4 and 4.0.
+- Local development now uses Ruby 4.0 (`.ruby-version` is `4.0`, which floats on the newest 4.0.x with rvm, chruby, mise and setup-ruby; rbenv and asdf need an exact version). RuboCop runs on 4.0 in CI.
 
 ## [2.10.0] - 2026-11-19
 
