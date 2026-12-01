@@ -124,9 +124,6 @@ Style/Copyright:
 Style/EndlessMethod:
   EnforcedStyle: disallow
 
-Style/OpenStructUse:
-  Enabled: false
-
 Style/OptionalBooleanParameter:
   Enabled: false
 

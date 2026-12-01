@@ -16,7 +16,6 @@ group :development, :test do
   gem 'dotenv-rails', '~> 2.8'
   gem 'jwt', '~> 2.7'
   gem 'opentelemetry-sdk'
-  gem 'ostruct'
   gem 'rake', '~> 13.0'
   gem 'rbnacl'
   gem 'redis', '~> 5.0'

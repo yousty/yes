@@ -1282,10 +1282,10 @@ class MyAuthAdapter
   end
 
   # @param token [String] raw JWT token (extracted from Authorization header)
-  # @return [OpenStruct] object with .token returning [decoded_payload_hash]
+  # @return [Struct] object with .token returning [decoded_payload_hash]
   def verify_token(token)
     decoded = JWT.decode(token, public_key, true, algorithm: 'RS256')
-    OpenStruct.new(token: decoded)
+    Struct.new(:token).new(decoded)
   end
 
   # @return [Array<Class>] exception classes the controller rescues as 401
