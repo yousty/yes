@@ -1,5 +1,8 @@
 # Changelog
 
+## [2.11.0] - 2026-12-01
+- See root CHANGELOG.md for details.
+
 ## [2.10.0] - 2026-11-19
 - See root CHANGELOG.md for details.
 

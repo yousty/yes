@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [2.11.0] - 2026-12-01
 
 ### All gems
 
@@ -21,6 +21,12 @@ All notable changes to this project will be documented in this file.
   subscriber is registered, e.g. sentry-rails with `config.rails.register_error_subscriber = true`.
 
 ### yes-read-api
+
+#### Fixed
+- `QueriesController` answers `400 Bad Request` (`{ "title": "Bad Request", "detail": ... }`) when the `include`
+  parameter names a relationship the read model's serializer does not define, for both basic and advanced queries.
+  It answered `500` before, because the `JSONAPI::Serializer::UnsupportedIncludeError` raised while the serializer
+  is built was not rescued.
 
 #### Changed
 - Authentication errors rescued by the queries controller are now reported to `Rails.error` in the same way
@@ -66,14 +72,6 @@ All notable changes to this project will be documented in this file.
 
 #### Changed
 - The spec suite declares `message_bus` itself instead of getting it through `yes-command-api`.
-
-### yes-read-api
-
-#### Fixed
-- `QueriesController` answers `400 Bad Request` (`{ "title": "Bad Request", "detail": ... }`) when the `include`
-  parameter names a relationship the read model's serializer does not define, for both basic and advanced queries.
-  It answered `500` before, because the `JSONAPI::Serializer::UnsupportedIncludeError` raised while the serializer
-  is built was not rescued.
 
 ## [2.8.2] - 2026-11-04
 
