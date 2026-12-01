@@ -160,7 +160,15 @@ module Yes
           #
           # @param error [StandardError] the auth error
           # @return [void]
+          # Reports an authentication failure to Rails.error and renders a 401.
+          # Rescued errors never reach Rails.error subscribers, so without this report a wrong or
+          # rotated signing key, or a forged bearer, only shows up as a wave of 401s. Consumers filter
+          # the expected ones (e.g. expired tokens) in their reporter, or by the error source.
+          #
+          # @param error [StandardError] the error raised by the auth adapter
+          # @return [void]
           def auth_error_response(error)
+            Rails.error.report(error, handled: true, severity: :warning, source: Yes::Core::AUTHENTICATION_ERROR_SOURCE)
             render(
               json: { title: 'Auth Token Invalid', detail: error.message }.to_json,
               status: :unauthorized

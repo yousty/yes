@@ -135,6 +135,57 @@ RSpec.describe 'Yes::Command::Api::V1::CommandsController', type: :request do
       end
     end
 
+    context 'when the auth adapter rejects the token' do
+      subject(:reports) { collector.reports }
+
+      let(:collector) { ErrorReportCollector.new }
+      let(:commands) { [valid_command] }
+      let(:access_token) { 'not-a-jwt' }
+
+      before do
+        Rails.error.subscribe(collector)
+        post('/v1/commands', params:, headers: request_headers, as: :json)
+      end
+
+      after { Rails.error.unsubscribe(collector) }
+
+      it 'reports the error once as handled, with the authentication source' do
+        aggregate_failures do
+          expect(response).to have_http_status(:unauthorized)
+          expect(reports.size).to eq(1)
+          expect(reports.first).to have_attributes(
+            error: an_instance_of(DummyAuthAdapter::AuthError),
+            handled: true,
+            severity: :warning,
+            source: Yes::Core::AUTHENTICATION_ERROR_SOURCE
+          )
+        end
+      end
+    end
+
+    context 'when an AuthenticationError is raised after authentication' do
+      subject(:reports) { collector.reports }
+
+      let(:collector) { ErrorReportCollector.new }
+      let(:commands) { [valid_command] }
+
+      before do
+        allow(Yes::Command::Api::Commands::BatchAuthorizer).to receive(:call).and_raise(Yes::Core::AuthenticationError, 'Session no longer valid')
+        Rails.error.subscribe(collector)
+        post('/v1/commands', params:, headers: request_headers, as: :json)
+      end
+
+      after { Rails.error.unsubscribe(collector) }
+
+      it 'answers 401 and reports the error once with the authentication source' do
+        aggregate_failures do
+          expect(response).to have_http_status(:unauthorized)
+          expect(response.parsed_body).to include('title' => 'Auth Token Invalid', 'detail' => 'Session no longer valid')
+          expect(reports.map(&:source)).to eq([Yes::Core::AUTHENTICATION_ERROR_SOURCE])
+        end
+      end
+    end
+
     context 'when params are not an array' do
       let(:commands) { 'not an array' }
       let(:expected_details) { { 'message' => 'Commands must be an array' } }

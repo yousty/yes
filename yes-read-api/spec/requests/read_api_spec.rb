@@ -32,6 +32,33 @@ RSpec.describe 'Yes::Read::Api::QueriesController', type: :request do
         end
       end
 
+      context 'when the auth adapter rejects the token' do
+        subject(:reports) { collector.reports }
+
+        let(:collector) { ErrorReportCollector.new }
+        let(:access_token) { 'not-a-jwt' }
+
+        before do
+          Rails.error.subscribe(collector)
+          get("/queries/#{read_model}", params:, headers: request_headers)
+        end
+
+        after { Rails.error.unsubscribe(collector) }
+
+        it 'reports the error once as handled, with the authentication source' do
+          aggregate_failures do
+            expect(response).to have_http_status(:unauthorized)
+            expect(reports.size).to eq(1)
+            expect(reports.first).to have_attributes(
+              error: an_instance_of(DummyAuthAdapter::AuthError),
+              handled: true,
+              severity: :warning,
+              source: Yes::Core::AUTHENTICATION_ERROR_SOURCE
+            )
+          end
+        end
+      end
+
       context 'when access token is garbage' do
         let(:access_token) { 'not-a-jwt' }
         let(:tracer) { nil }
@@ -120,6 +147,20 @@ RSpec.describe 'Yes::Read::Api::QueriesController', type: :request do
             aggregate_failures do
               expect(response).to have_http_status(:unauthorized)
               expect(response.parsed_body).to include('title' => 'Auth Token Invalid', 'detail' => 'Session no longer valid')
+            end
+          end
+
+          context 'when an error reporter is subscribed' do
+            let(:collector) { ErrorReportCollector.new }
+
+            before { Rails.error.subscribe(collector) }
+
+            after { Rails.error.unsubscribe(collector) }
+
+            it 'reports the error once with the authentication source' do
+              subject
+
+              expect(collector.reports.map(&:source)).to eq([Yes::Core::AUTHENTICATION_ERROR_SOURCE])
             end
           end
         end

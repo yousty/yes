@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### yes-command-api
+
+#### Changed
+- Authentication errors rescued by the commands controller (the auth adapter's `error_classes` and
+  `Yes::Core::AuthenticationError`) are now reported to `Rails.error` (`handled: true`, `severity: :warning`, source
+  `Yes::Core::AUTHENTICATION_ERROR_SOURCE` = `'yes.authentication'`). The 401 response is unchanged. Consumers filter
+  expected errors, such as expired tokens, in their error reporter.
+
+### yes-read-api
+
+#### Changed
+- Authentication errors rescued by the queries controller are now reported to `Rails.error` in the same way
+  (`handled: true`, `severity: :warning`, source `'yes.authentication'`). The 401 response is unchanged.
+
+### yes-core
+
+#### Added
+- `Yes::Core::AUTHENTICATION_ERROR_SOURCE`, the `Rails.error` source of reported authentication errors.
+
 ## [2.10.0] - 2026-11-19
 
 ### All gems
