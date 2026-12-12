@@ -350,7 +350,7 @@ module Yes
         # @return [void]
         #
         # @example
-        #   command_group :create_apprenticeship do
+        #   command_group :create do
         #     command :assign_company
         #     command :assign_user
         #     command :change_name
