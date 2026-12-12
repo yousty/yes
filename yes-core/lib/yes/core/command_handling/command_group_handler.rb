@@ -12,7 +12,7 @@ module Yes
       #
       # @example
       #   handler = CommandGroupHandler.new(aggregate)
-      #   response = handler.call(:create_apprenticeship, {
+      #   response = handler.call(:create, {
       #     company_id:, user_id:, name:, description:
       #   })
       class CommandGroupHandler

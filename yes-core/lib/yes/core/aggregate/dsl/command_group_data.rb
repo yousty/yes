@@ -8,7 +8,7 @@ module Yes
         # in an aggregate.
         #
         # @example
-        #   CommandGroupData.new(:create_apprenticeship, MyAggregate, context: 'Companies', aggregate: 'Apprenticeship')
+        #   CommandGroupData.new(:create, MyAggregate, context: 'Companies', aggregate: 'Apprenticeship')
         class CommandGroupData
           attr_reader :name, :context_name, :aggregate_name, :aggregate_class
           attr_accessor :sub_command_names, :guard_names

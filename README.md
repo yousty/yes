@@ -748,7 +748,7 @@ This allows you to define human-readable error messages that can be easily trans
 
 ### Command Groups
 
-A `command_group` is a compound action that runs several existing aggregate commands as a single atomic unit. It's useful when multiple commands are always executed together and the per-command guards would be redundant or too restrictive for the compound flow.
+A `command_group` is a compound action that runs several existing aggregate commands as a single atomic unit. It's useful when multiple commands are always executed together and the per-command guards would be redundant or too restrictive for the compound flow. Name a group within its aggregate: `command_group :create` on `Apprenticeship`, not `:create_apprenticeship`.
 
 ```ruby
 module Companies
@@ -761,7 +761,7 @@ module Companies
       draftable
       command :publish
 
-      command_group :create_apprenticeship do
+      command_group :create do
         command :assign_company
         command :assign_user
         command :change_name
@@ -775,7 +775,7 @@ module Companies
   end
 end
 
-aggregate.create_apprenticeship(
+aggregate.create(
   company_id:, user_id:, name:, description:
 )
 # => Yes::Core::Commands::CommandGroupResponse(cmd:, events: [...], error: nil)
@@ -799,7 +799,7 @@ aggregate.create_apprenticeship(
 
 ```ruby
 # Flat — recommended for single-aggregate groups
-aggregate.create_apprenticeship(
+aggregate.create(
   company_id: '...', user_id: '...', name: 'Acme', description: 'Best'
 )
 ```
@@ -811,14 +811,14 @@ Each sub-command receives the subset of keys it declares as payload attributes. 
 For every `command_group`, the aggregate also gets a predicate that runs the group's guards without publishing events:
 
 ```ruby
-aggregate.can_create_apprenticeship?(company_id:, user_id:, name:, description:)
+aggregate.can_create?(company_id:, user_id:, name:, description:)
 # => true / false
 ```
 
 **Response shape:**
 
 ```ruby
-response = aggregate.create_apprenticeship(payload)
+response = aggregate.create(payload)
 response.success?  # => true / false
 response.events    # => Array<PgEventstore::Event> in declaration order
 response.error     # => the GuardEvaluator::TransitionError if any (nil on success)
@@ -845,7 +845,7 @@ The legacy stateless `Yes::Core::Commands::Group` / `Yes::Core::Commands::Statel
     {
       "context": "Companies",
       "subject": "Apprenticeship",
-      "command": "CreateApprenticeship",
+      "command": "Create",
       "data": {
         "company_id": "...",
         "user_id": "...",
@@ -2096,7 +2096,7 @@ Command groups have a parallel set of helpers — `command_group`, `success_grou
 
 ```ruby
 RSpec.describe Companies::Apprenticeship::Aggregate, type: :aggregate do
-  command_group 'create_apprenticeship' do
+  command_group 'create' do
     let(:command_data) do
       {
         company_id: SecureRandom.uuid,
@@ -2142,7 +2142,7 @@ The `command_group` block automatically defines:
 For draftable aggregates, pass `draft: true` exactly like the per-command form:
 
 ```ruby
-command_group 'create_apprenticeship', draft: true do
+command_group 'create', draft: true do
   let(:command_data) { { ... } }
   success_group
 end

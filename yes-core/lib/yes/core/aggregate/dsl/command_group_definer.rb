@@ -12,7 +12,7 @@ module Yes
         # guard on the generated GuardEvaluator class.
         #
         # @example
-        #   group_data = CommandGroupData.new(:create_apprenticeship, MyAggregate,
+        #   group_data = CommandGroupData.new(:create, MyAggregate,
         #                                     context: 'Companies', aggregate: 'Apprenticeship')
         #   CommandGroupDefiner.new(group_data).call do
         #     command :assign_company

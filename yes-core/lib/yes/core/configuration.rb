@@ -220,7 +220,7 @@ module Yes
       # @param group_name [Symbol, String] The name of the command group
       # @param klass [Class] The generated CommandGroup subclass
       # @example
-      #   register_command_group_class(:companies, :apprenticeship, :create_apprenticeship, klass)
+      #   register_command_group_class(:companies, :apprenticeship, :create, klass)
       def register_command_group_class(context_name, aggregate_name, group_name, klass)
         register_aggregate_class(context_name, aggregate_name, group_name, :command_group, klass)
       end
@@ -231,7 +231,7 @@ module Yes
       # @param group_name [Symbol, String] The name of the command group
       # @param klass [Class] The generated GuardEvaluator subclass
       # @example
-      #   register_command_group_guard_evaluator_class(:companies, :apprenticeship, :create_apprenticeship, klass)
+      #   register_command_group_guard_evaluator_class(:companies, :apprenticeship, :create, klass)
       def register_command_group_guard_evaluator_class(context_name, aggregate_name, group_name, klass)
         register_aggregate_class(context_name, aggregate_name, group_name, :command_group_guard_evaluator, klass)
       end
@@ -357,7 +357,7 @@ module Yes
       # @param group_name [Symbol, String] The name of the command group
       # @return [Class, nil] The registered guard evaluator class or nil if not found
       # @example
-      #   evaluator = command_group_guard_evaluator_class(:companies, :apprenticeship, :create_apprenticeship)
+      #   evaluator = command_group_guard_evaluator_class(:companies, :apprenticeship, :create)
       def command_group_guard_evaluator_class(context_name, aggregate_name, group_name)
         aggregate_class(context_name, aggregate_name, group_name.to_s.underscore.to_sym, :command_group_guard_evaluator)
       end
