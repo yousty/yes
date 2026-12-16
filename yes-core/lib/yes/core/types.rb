@@ -31,11 +31,11 @@ module Yes
       UUID_REGEXP = /\A#{UUID_REGEXP_BASE}\z/i
 
       # Date and time, separated by a space or `T`, with optional seconds and fraction, and no zone.
-      ZONELESS_DATE_TIME_REGEXP = /\A\d{4}-\d{1,2}-\d{1,2}[ T]([0-1][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9](\.\d+)?)?\z/i
+      DATE_TIME_REGEXP_BASE = /\d{4}-\d{1,2}-\d{1,2}[ T]([0-1][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9](\.\d+)?)?/
+      ZONELESS_DATE_TIME_REGEXP = /\A#{DATE_TIME_REGEXP_BASE}\z/i
 
       # The same with an optional zone: `Z` or an offset such as `+01:00`.
-      DATE_TIME_REGEXP =
-        /\A\d{4}-\d{1,2}-\d{1,2}[ T]([0-1][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9](\.\d+)?)?(Z|[+-][0-1][0-9]:?[0-5][0-9])?\z/i
+      DATE_TIME_REGEXP = /\A#{DATE_TIME_REGEXP_BASE}(Z|[+-][0-1][0-9]:?[0-5][0-9])?\z/i
 
       EMAIL_REGEXP = Regexp.union(::URI::MailTo::EMAIL_REGEXP, /^$/)
 

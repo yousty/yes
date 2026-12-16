@@ -62,8 +62,57 @@ RSpec.describe 'Aggregate commands with a :datetime payload', integration: true 
       let(:value) { 'tomorrow' }
 
       it 'is rejected' do
-        expect { response }.to raise_error(StandardError)
+        expect { response }.to raise_error(Yes::Core::Command::Invalid)
       end
+    end
+  end
+
+  describe 'a :datetime in a command group' do
+    subject(:response) do
+      aggregate.test_datetime_group(dynamic_default_test: '2026-12-16 13:00:00', name: 'Grouped')
+    end
+
+    before { response }
+
+    it 'reaches the event and the read model with the zone' do
+      aggregate_failures do
+        expect(response.success?).to be(true)
+        expect(PgEventstore.client.read(stream).map { |e| e.data['dynamic_default_test'] }.compact).
+          to eq(['2026-12-16 13:00:00Z'])
+        expect(aggregate.read_model.reload.dynamic_default_test).to eq(instant)
+        expect(aggregate.read_model.name).to eq('Grouped')
+      end
+    end
+  end
+
+  describe 'typed values reaching the read model' do
+    subject(:response) do
+      aggregate.test_typed_payload(age: '5', period_test: { start: '2026-12-16 08:00:00', end: '2026-12-16T10:00:00+01:00' })
+    end
+
+    before { response }
+
+    it 'gives the state updater the coerced value, not the input' do
+      expect(aggregate.read_model.reload.name).to eq('Integer')
+    end
+
+    it 'carries a :period through the event and the read model, the zoneless end read as UTC' do
+      period = { 'start' => '2026-12-16 08:00:00Z', 'end' => '2026-12-16T10:00:00+01:00' }
+
+      aggregate_failures do
+        expect(latest_event.data['period_test']).to eq(period)
+        expect(JSON.parse(aggregate.read_model.another)).to eq(period)
+      end
+    end
+  end
+
+  describe 'a :period that ends before it starts as instants' do
+    subject(:response) do
+      aggregate.test_typed_payload(age: 1, period_test: { start: '2026-12-16 08:00:00', end: '2026-12-16T08:30:00+01:00' })
+    end
+
+    it 'is rejected' do
+      expect { response }.to raise_error(Yes::Core::Command::Invalid)
     end
   end
 

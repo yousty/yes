@@ -49,8 +49,8 @@ module Yes
           response = CommandExecutor.new(aggregate).
                      call(cmd, command_name, guard_evaluator_class, skip_guards: !guards)
 
-          # The command's own payload holds the values as typed (e.g. a `:datetime` with its zone), the same ones the
-          # event carries, so the read model gets what a rebuild from the event would give it.
+          # Typed values (e.g. a `:datetime` with its zone) as the event carries them. Merged over the prepared payload,
+          # not used alone, so an undeclared `locale:` still selects the locale the read model is written in.
           read_model_payload = prepared_payload.merge(cmd.payload)
           ReadModelUpdater.new(aggregate).call(response.event, read_model_payload, command_name) if aggregate.class.read_model_enabled? && response.success?
 

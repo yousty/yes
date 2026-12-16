@@ -14,8 +14,8 @@ All notable changes to this project will be documented in this file.
   Invalid text, `nil` and non-strings fail as before.
 - The read model is now updated from the command's typed payload, the same values the event carries, and no longer from
   the raw input. A `:datetime` given without a zone therefore reaches the read model as the UTC instant.
-- The default `no_change` guard now recognises the same instant in any zone: it compared a Time attribute with the
-  zoneless text read as UTC, which only matched in an application running in UTC.
+- The default `no_change` guard now recognises the same instant for attributes that read back as a Time: it compared
+  the Time with the zoneless text read as UTC, which only matched in an application running in UTC.
 
 #### Upgrade notes
 - Event data emitted by commands now carries `Z` for zoneless input. External consumers that check the format strictly
@@ -23,9 +23,13 @@ All notable changes to this project will be documented in this file.
 - Events already stored are not changed. A rebuild reads an old zoneless value as before, in the application time zone.
 - A dynamic default that formats a clock time with `strftime` is now read as UTC. Where the application time zone is not
   UTC, format it in UTC (`.utc.strftime(...)`).
-- Hand-written comparisons of a payload value with stored event data (stateless command helpers such as `no_change?` or
-  `item_added?`, or custom guards) compare text: an old zoneless value does not equal the same instant written with
-  `Z`, until a newer event holds it.
+- Text comparisons of a value with an old stored zoneless value no longer match the same instant written with `Z`:
+  - The default `no_change` guard compares a `:period` (its `start` and `end`) and a `:datetime` kept in a text column
+    as text. Resubmitting an unchanged old value publishes one more event; later ones match again.
+  - The stateless `no_change?` helper recovers the same way, once a newer event holds the zone.
+  - The stateless `item_added?`, `item_removed?`, `item_assigned?` and `item_unassigned?` helpers compare text with
+    the old item and do not recover: a caller that passes a `:datetime` to them must normalise it itself
+    (`Yes::Core::Types::DATE_TIME[value]`). The same holds for custom guards that compare a payload with stored data.
 
 ## [2.11.0] - 2026-12-01
 
