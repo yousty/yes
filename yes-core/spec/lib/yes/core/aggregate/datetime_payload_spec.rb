@@ -77,7 +77,7 @@ RSpec.describe 'Aggregate commands with a :datetime payload', integration: true 
     it 'reaches the event and the read model with the zone' do
       aggregate_failures do
         expect(response.success?).to be(true)
-        expect(PgEventstore.client.read(stream).map { |e| e.data['dynamic_default_test'] }.compact).
+        expect(PgEventstore.client.read(stream).filter_map { |e| e.data['dynamic_default_test'] }).
           to eq(['2026-12-16 13:00:00Z'])
         expect(aggregate.read_model.reload.dynamic_default_test).to eq(instant)
         expect(aggregate.read_model.name).to eq('Grouped')

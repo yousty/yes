@@ -99,7 +99,7 @@ module Test
         event :typed_payload_set
 
         update_state do
-          name { "#{payload.age.class}" }
+          name { payload.age.class.to_s }
           another { payload.period_test.to_json }
         end
       end
