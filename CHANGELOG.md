@@ -2,6 +2,35 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### yes-core
+
+#### Changed
+- The `:datetime` payload type (`Yes::Core::Types::DATE_TIME`, also used by `:period`) now says which zone a value is in.
+  A value without a zone is UTC and gets `Z` appended (`2026-12-16 13:00:00` becomes `2026-12-16 13:00:00Z`); a value
+  with a zone (`Z`, `+01:00`) is kept. Before, only zoneless text was accepted, and an application whose
+  `config.time_zone` is not UTC read it in that zone. `T` as separator and fractional seconds are accepted too.
+  Invalid text, `nil` and non-strings fail as before.
+- The read model is now updated from the command's typed payload, the same values the event carries, and no longer from
+  the raw input. A `:datetime` given without a zone therefore reaches the read model as the UTC instant.
+- The default `no_change` guard now recognises the same instant for attributes that read back as a Time: it compared
+  the Time with the zoneless text read as UTC, which only matched in an application running in UTC.
+
+#### Upgrade notes
+- Event data emitted by commands now carries `Z` for zoneless input. External consumers that check the format strictly
+  (for example with a regular expression for `YYYY-MM-DD HH:MM:SS`) must accept the zone.
+- Events already stored are not changed. A rebuild reads an old zoneless value as before, in the application time zone.
+- A dynamic default that formats a clock time with `strftime` is now read as UTC. Where the application time zone is not
+  UTC, format it in UTC (`.utc.strftime(...)`).
+- Text comparisons of a value with an old stored zoneless value no longer match the same instant written with `Z`:
+  - The default `no_change` guard compares a `:period` (its `start` and `end`) and a `:datetime` kept in a text column
+    as text. Resubmitting an unchanged old value publishes one more event; later ones match again.
+  - The stateless `no_change?` helper recovers the same way, once a newer event holds the zone.
+  - The stateless `item_added?`, `item_removed?`, `item_assigned?` and `item_unassigned?` helpers compare text with
+    the old item and do not recover: a caller that passes a `:datetime` to them must normalise it itself
+    (`Yes::Core::Types::DATE_TIME[value]`). The same holds for custom guards that compare a payload with stored data.
+
 ## [2.11.0] - 2026-12-01
 
 ### All gems

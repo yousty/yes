@@ -106,4 +106,117 @@ RSpec.describe Yes::Core::Types do
       end
     end
   end
+
+  describe 'DATE_TIME type' do
+    subject(:result) { described_class::DATE_TIME[value] }
+
+    {
+      '2026-12-16 13:00:00' => '2026-12-16 13:00:00Z',
+      '2026-12-16 13:00' => '2026-12-16 13:00Z',
+      '2026-12-16T13:00:00' => '2026-12-16T13:00:00Z',
+      '2026-12-16 13:00:00.123' => '2026-12-16 13:00:00.123Z',
+      '2026-12-16 13:00:00Z' => '2026-12-16 13:00:00Z',
+      '2026-12-16T13:00:00Z' => '2026-12-16T13:00:00Z',
+      '2026-12-16T13:00:00.123Z' => '2026-12-16T13:00:00.123Z',
+      '2026-12-16 13:00:00+01:00' => '2026-12-16 13:00:00+01:00',
+      '2026-12-16T13:00:00-05:00' => '2026-12-16T13:00:00-05:00',
+      '2026-12-16T13:00:00.5+0100' => '2026-12-16T13:00:00.5+0100'
+    }.each do |input, expected|
+      context "when given #{input.inspect}" do
+        let(:value) { input }
+
+        it { is_expected.to eq(expected) }
+      end
+    end
+
+    ['not a time', '2026-12-16', '2026-12-16 25:00:00', '2026-12-16 13:00:00 UTC', '', ' '].each do |input|
+      context "when given the invalid text #{input.inspect}" do
+        let(:value) { input }
+
+        it 'raises' do
+          expect { result }.to raise_error(Dry::Types::ConstraintError)
+        end
+      end
+    end
+
+    [nil, 1, Time.utc(2026, 12, 16, 13), Date.new(2026, 12, 16), ['2026-12-16 13:00:00']].each do |input|
+      context "when given the non-string #{input.inspect}" do
+        let(:value) { input }
+
+        it 'raises' do
+          expect { result }.to raise_error(Dry::Types::ConstraintError)
+        end
+      end
+    end
+
+    describe 'optional and nullable variants' do
+      it 'accepts nil and still normalises a zoneless value' do
+        aggregate_failures do
+          expect(described_class::DATE_TIME.optional[nil]).to be_nil
+          expect(described_class::DATE_TIME.optional['2026-12-16 13:00:00']).to eq('2026-12-16 13:00:00Z')
+          expect(described_class::DATE_TIME.optional.valid?('nope')).to be(false)
+        end
+      end
+    end
+
+    it 'does not mutate the given string' do
+      input = '2026-12-16 13:00:00'
+
+      described_class::DATE_TIME[input]
+
+      expect(input).to eq('2026-12-16 13:00:00')
+    end
+  end
+
+  describe 'PERIOD type' do
+    subject(:result) { described_class::PERIOD[period] }
+
+    context 'when both ends are zoneless' do
+      let(:period) { { start: '2026-12-16 08:00:00', end: '2026-12-16 09:00' } }
+
+      it 'appends Z to both ends' do
+        expect(result).to eq(start: '2026-12-16 08:00:00Z', end: '2026-12-16 09:00Z')
+      end
+    end
+
+    context 'when the ends carry different zones' do
+      let(:period) { { start: '2026-12-16T09:00:00+01:00', end: '2026-12-16T08:30:00Z' } }
+
+      it 'keeps them and compares the instants (08:00Z is before 08:30Z)' do
+        expect(result).to eq(period)
+      end
+    end
+
+    context 'when the start is later than the end as an instant although its clock time is earlier' do
+      let(:period) { { start: '2026-12-16T08:00:00-05:00', end: '2026-12-16T09:00:00Z' } }
+
+      it 'raises' do
+        expect { result }.to raise_error(Dry::Types::ConstraintError)
+      end
+    end
+
+    context 'when a zoneless start is later than a zoned end as an instant' do
+      let(:period) { { start: '2026-12-16 08:30:00', end: '2026-12-16T09:00:00+01:00' } }
+
+      it 'raises' do
+        expect { result }.to raise_error(Dry::Types::ConstraintError)
+      end
+    end
+
+    context 'when start is after end' do
+      let(:period) { { start: '2026-12-16 10:00:00', end: '2026-12-16 09:00:00' } }
+
+      it 'raises' do
+        expect { result }.to raise_error(Dry::Types::ConstraintError)
+      end
+    end
+
+    context 'when an end is invalid' do
+      let(:period) { { start: 'nope', end: '2026-12-16 09:00:00' } }
+
+      it 'raises as before, from the start-before-end constraint' do
+        expect { result }.to raise_error(Date::Error)
+      end
+    end
+  end
 end

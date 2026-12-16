@@ -200,9 +200,24 @@ The attribute system supports various types:
 - `:integer` - Numeric values
 - `:boolean` - True/false values
 - `:date` - Date values
+- `:datetime` - Date and time as text, see [Datetime values](#datetime-values)
 - `:uuids` - Arrays of UUIDs
 
 For the complete list, see [yes-core/lib/yes/core/type_lookup.rb](yes-core/lib/yes/core/type_lookup.rb)
+
+#### Datetime values
+
+A `:datetime` value (and the `:start` and `:end` of a `:period`) is text such as `2026-12-16 13:00:00`, `2026-12-16T13:00`
+or `2026-12-16 13:00:00.250`, optionally followed by a zone (`Z` or an offset such as `+01:00`).
+
+- A value **without a zone is UTC**: `Z` is appended, so `2026-12-16 13:00:00` becomes `2026-12-16 13:00:00Z`. It reads
+  the same whatever `Time.zone` the application uses.
+- A value **with a zone is kept** as given.
+- The value stays a String. Other text, `nil` and non-strings are rejected as before (use `nullable` or `optional` as for
+  any type).
+
+A dynamic default that formats a clock time is read as UTC, so format it in UTC:
+`default: -> { 1.day.from_now.utc.strftime('%Y-%m-%d %H:%M:%S') }`.
 
 #### Custom Types
 

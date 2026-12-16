@@ -91,6 +91,23 @@ module Test
 
         event :dynamic_default_test_changed
       end
+
+      # Writes what it was given into existing columns, so specs can see the typed values the state updater gets.
+      command :test_typed_payload do
+        payload age: :integer, period_test: :period
+
+        event :typed_payload_set
+
+        update_state do
+          name { payload.age.class.to_s }
+          another { payload.period_test.to_json }
+        end
+      end
+
+      command_group :test_datetime_group do
+        command :test_dynamic_default
+        command :change_name
+      end
     end
   end
 end
