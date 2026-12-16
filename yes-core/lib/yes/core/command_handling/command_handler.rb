@@ -49,7 +49,10 @@ module Yes
           response = CommandExecutor.new(aggregate).
                      call(cmd, command_name, guard_evaluator_class, skip_guards: !guards)
 
-          ReadModelUpdater.new(aggregate).call(response.event, prepared_payload, command_name) if aggregate.class.read_model_enabled? && response.success?
+          # The command's own payload holds the values as typed (e.g. a `:datetime` with its zone), the same ones the
+          # event carries, so the read model gets what a rebuild from the event would give it.
+          read_model_payload = prepared_payload.merge(cmd.payload)
+          ReadModelUpdater.new(aggregate).call(response.event, read_model_payload, command_name) if aggregate.class.read_model_enabled? && response.success?
 
           response
         end

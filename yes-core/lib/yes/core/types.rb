@@ -30,7 +30,12 @@ module Yes
       UUID_REGEXP_BASE = /[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}/
       UUID_REGEXP = /\A#{UUID_REGEXP_BASE}\z/i
 
-      DATE_TIME_REGEXP = /\A\d{4}-\d{1,2}-\d{1,2} ([0-1][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?\z/i
+      # Date and time, separated by a space or `T`, with optional seconds and fraction, and no zone.
+      ZONELESS_DATE_TIME_REGEXP = /\A\d{4}-\d{1,2}-\d{1,2}[ T]([0-1][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9](\.\d+)?)?\z/i
+
+      # The same with an optional zone: `Z` or an offset such as `+01:00`.
+      DATE_TIME_REGEXP =
+        /\A\d{4}-\d{1,2}-\d{1,2}[ T]([0-1][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9](\.\d+)?)?(Z|[+-][0-1][0-9]:?[0-5][0-9])?\z/i
 
       EMAIL_REGEXP = Regexp.union(::URI::MailTo::EMAIL_REGEXP, /^$/)
 
@@ -46,7 +51,13 @@ module Yes
 
       UUIDS = Types::Array.of(UUID).constrained(case: ORDERED_ARRAY_ASC)
 
-      DATE_TIME = Types::Strict::String.constrained(format: DATE_TIME_REGEXP)
+      # A date and time as a string. A value without a zone is UTC and gets a `Z` appended, so it reads the same
+      # whatever `Time.zone` the application uses. A value with a zone is kept as given.
+      ASSUME_UTC = lambda { |value|
+        value.is_a?(::String) && value.match?(ZONELESS_DATE_TIME_REGEXP) ? "#{value}Z" : value
+      }
+
+      DATE_TIME = Types::Strict::String.constrained(format: DATE_TIME_REGEXP).constructor(ASSUME_UTC)
 
       START_BEFORE_END = ->(value) { ::DateTime.parse(value[:start]) < ::DateTime.parse(value[:end]) }
       PERIOD = Types::Hash.schema(start: DATE_TIME, end: DATE_TIME).constrained(case: START_BEFORE_END)
